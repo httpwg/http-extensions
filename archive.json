@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-11-24T07:45:31.941563+00:00",
+  "timestamp": "2026-12-01T13:19:30.990905+00:00",
   "repo": "httpwg/http-extensions",
   "labels": [
     {
@@ -60890,7 +60890,7 @@
       ],
       "body": "Why does the dictionary lifetime need to be independent of the cache lifetime?  Having an object that is cached with a separate lifetime seems unnecessary.\r\n\r\nI would have said that clients can cache a dictionary for as long as they want (as always), but no longer than the lifetime stated in the cache-control field.\r\n\r\nNow, you might say that a server might want a resource to be usable in its own right (i.e., as an ordinary resource) for one duration, with a separate lifetime for its use as a dictionary.  I see two reasons that this isn't much of a compelling argument:\r\n\r\n* A server can forget about a dictionary and not provide delta compression at any time, so there is no real need for the dictionary lifetime to be shorter than the cache lifetime.   Client caches won't want to retain something for longer than its validity, so I don't see much chance that a resource will be kept past its cache lifetime.\r\n\r\n* Resources like this are likely exclusively used as a dictionary.  There isn't much value for those resources having a separate lifetime in that case.",
       "createdAt": "2023-10-12T23:14:12Z",
-      "updatedAt": "2024-01-25T18:18:03Z",
+      "updatedAt": "2026-12-01T09:55:08Z",
       "closedAt": "2024-01-25T18:18:03Z",
       "comments": [
         {
@@ -60969,6 +60969,62 @@
           "body": "> Right, that's a reasonable workaround for CDNs that don't know about this spec. But wouldn't we rather the CDNs could implement the spec and calculate the delta at the edge? Wouldn't that be the desired end state?\r\n> \r\n> Perhaps I'm wrong, or perhaps I've wandered into an architectural question bigger than this issue.\r\n\r\nI'm not 100% sure it's just a workaround and origin-compressing against previous releases at build time may be preferable for some cases. The most extreme case that comes to mind is something like a huge WASM app (like Photoshop) where the files are upwards of 50MB (well, huge relative to the usual web page resources).\r\n\r\nPresumably the CDN could still do the work to do the compression (maybe as an offline job for future requests) so it doesn't require the origin to do it necessarily but it's a lot more reasonable in the extreme cases.\r\n\r\nThat said, I think we can still get buy without a separate TTL and adding one later if it ends up being useful can be done as an enhancement without breaking the existing case.",
           "createdAt": "2024-01-05T21:32:53Z",
           "updatedAt": "2024-01-05T21:35:48Z"
+        },
+        {
+          "author": "jakearchibald",
+          "authorAssociation": "NONE",
+          "body": "Rather than a ttl, it feels like the missing piece is allowing the browser to offer up cache items that require validation as a dictionary.",
+          "createdAt": "2026-11-30T16:59:14Z",
+          "updatedAt": "2026-11-30T16:59:14Z"
+        },
+        {
+          "author": "pmeenan",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "@jakearchibald I'm not sure I understand what that would look like. The two concrete current problems are:\n\n1 - \"**vary: accept-encoding, available-dictionary**\" on long-lifetime dictionaries (immutable code) causes cache fragmentation on the edge.\n\n2 - Uncachebale responses (HTML for example) can not be used as a dictionary without making the HTML itself cacheable for some period of time.\n\nFor #1, one thing we talked about in the halls at perf.now() was seeing if we could structurally fix \"vary\" itself instead to support a whitelist of keys that are supported and to only fall back to a single \"default\" instead of fully fragmenting the cache.",
+          "createdAt": "2026-11-30T17:16:43Z",
+          "updatedAt": "2026-11-30T17:16:43Z"
+        },
+        {
+          "author": "jakearchibald",
+          "authorAssociation": "NONE",
+          "body": "> 2 - Uncachebale responses (HTML for example) can not be used as a dictionary without making the HTML itself cacheable for some period of time.\n\nHTML can be cached, but require revalidation, like `Cache-Control: no-cache`. Why can't these resources be used as a dictionary?",
+          "createdAt": "2026-11-30T18:11:12Z",
+          "updatedAt": "2026-11-30T18:11:12Z"
+        },
+        {
+          "author": "pmeenan",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "> > 2 - Uncachebale responses (HTML for example) can not be used as a dictionary without making the HTML itself cacheable for some period of time.\n> \n> HTML can be cached, but require revalidation, like `Cache-Control: no-cache`. Why can't these resources be used as a dictionary?\n\nThey could potentially, but without a revalidation time it still carries the limitation that you can't explicitly scope the lifetime of the dictionary use case.\n\nSites have no way to do it at all right now so anything would potentially be better but an explicit option to decouple from the cache lifetime felt cleanest.",
+          "createdAt": "2026-11-30T19:22:23Z",
+          "updatedAt": "2026-11-30T19:22:23Z"
+        },
+        {
+          "author": "jakearchibald",
+          "authorAssociation": "NONE",
+          "body": "I guess, but isn't \"use the cached version as the dictionary, even if it's stale\" the most commonly desirable case? When wouldn't you want that? Like, the server can still ignore the offer of using the dictionary.",
+          "createdAt": "2026-12-01T00:37:48Z",
+          "updatedAt": "2026-12-01T00:37:48Z"
+        },
+        {
+          "author": "pmeenan",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "For the normal cachable resources, that's how it currently works (though it's tied to the stale-while-revalidate lifetime). The client can still use it as a dictionary after the expiration but before the SWR expiration. That keeps the normal cache case clean with a hard cutoff time (because of the vary explosion concerns).\n\nThe cases where `ttl` would be helpful are more rare and when you want to decouple the dictionary lifetime from the cache/stale lifetime.",
+          "createdAt": "2026-12-01T00:45:40Z",
+          "updatedAt": "2026-12-01T00:45:40Z"
+        },
+        {
+          "author": "jakearchibald",
+          "authorAssociation": "NONE",
+          "body": "> For the normal cachable resources, that's how it currently works (though it's tied to the stale-while-revalidate lifetime).\n\nRight, but that's what stops it being useful for html responses. If I serve an html file (eg with all the CSS and JS inclined), I don't want the browser to use the cached version except for revalidation or as a dictionary. That last part is impossible right now.\n\nI don't think a ttl really helps here. I don't know what value I'd use, other than a really large number to ensure it gets used as a dictionary.",
+          "createdAt": "2026-12-01T07:39:26Z",
+          "updatedAt": "2026-12-01T07:39:52Z"
+        },
+        {
+          "author": "jakearchibald",
+          "authorAssociation": "NONE",
+          "body": "In case I'm not making sense, here's the flow I'm proposing:\n\n1. User visits `/`, which is served with\n\n   ```http\n   Cache-Control: no-cache\n   Use-As-Dictionary: match=\"/\"\n   ```\n2. Then, the next day, the user visits `/` again, and sends:\n\n   ```http\n   If-Modified-Since: Mon, 30 Nov 2026 00:00:00 GMT\n   Available-Dictionary: :\u2026:\n   ```\n\n   \u2026where the dictionary is the cached version of `/`.\n\n3. The server either responds with a 304, if there's been no new deploy, or a dictionary-compressed version of the new resource.",
+          "createdAt": "2026-12-01T09:55:08Z",
+          "updatedAt": "2026-12-01T09:55:08Z"
         }
       ]
     },
@@ -78618,7 +78674,7 @@
       ],
       "body": "In light of the eMudhra fiasco, @enygren raised the point that Secondary Certs carries the risk that the certificates exchanged at the HTTP layer might be compared against a different trust store or with different settings than would have been used in the TLS handshake. While that might sometimes be deliberate, it's worth a mention in the Security Considerations section. The exchange proves only that the peer holds the keys to the cert; whether the cert itself is trustworthy is a separate decision that has to be handled with the same care as in the TLS exchange itself.",
       "createdAt": "2026-10-28T14:41:32Z",
-      "updatedAt": "2026-11-20T23:29:24Z",
+      "updatedAt": "2026-11-30T12:31:33Z",
       "closedAt": null,
       "comments": [
         {
@@ -78641,6 +78697,13 @@
           "body": "Opened #3592 although after thinking about this more it is unclear that this makes things worse than the situation we already have with the ORIGIN frame if clients don't follow DNS.  (eg, the attacker can already have a malicious SAN on the cert for the initial connection)",
           "createdAt": "2026-11-20T23:29:24Z",
           "updatedAt": "2026-11-20T23:29:24Z"
+        },
+        {
+          "author": "LPardue",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "My agent stumbled over the following based on the draft, RFC 9261, and the TLS WG record. While I've attempted to review it, I'm not an expert in this area\n\nThe issue states \n> whether the cert itself is trustworthy is a separate decision that has to be handled with the same care as in the TLS exchange itself.\n\nThe \"separate decision\" framing matches the draft text but not RFC 9261. The `validate` API takes \"a function for validating a certificate chain\" and reports the authenticator valid only \"after applying the function for validating the certificate chain to the chain contained in the authenticator\" (RFC 9261, Section 7.4). That input was added in draft-ietf-tls-exported-authenticator-13 in response to WGLC feedback (tlswg/tls-exported-authenticator#63), so that an application can't skip certificate checks by accident.\n\nSections 5.3 and 6.2 of draft-ietf-httpbis-secondary-server-certs-03 predate that change; the same text is in draft-ietf-httpbis-http2-secondary-certs-06. With RFC 9261's API, an expired or untrusted certificate fails `validate`, which Section 5.3 makes a SERVER_CERTIFICATE_INVALID connection error, while Section 6.2 says unacceptable certificates \"are not treated as stream or connection errors\".\n\nThis doesn't reopen which trust store a client uses (#3585). It's about which outcome the draft intends when the chain fails. The draft should say whether such a certificate is a connection error or is ignored.\n",
+          "createdAt": "2026-11-30T12:31:33Z",
+          "updatedAt": "2026-11-30T12:31:33Z"
         }
       ]
     },
@@ -78783,6 +78846,60 @@
           "updatedAt": "2026-11-21T23:43:01Z"
         }
       ]
+    },
+    {
+      "number": 3595,
+      "id": "I_kwDOAUA-v88AAAABjw4wtw",
+      "title": "Recommend clients advertise a larger max frame size when opting into receiving the server certificate",
+      "url": "https://github.com/httpwg/http-extensions/issues/3595",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [
+        "secondary-server-certs"
+      ],
+      "body": "Drafted with AI assistance from the issue and meeting record; reviewed and edited by me.\n\nIn HTTP/2, a SERVER_CERTIFICATE frame is bounded by the peer's SETTINGS_MAX_FRAME_SIZE (RFC 9113, Section 4.2), which defaults to 16,384 octets. An authenticator that carries intermediates, OCSP responses, and SCTs, or post-quantum signatures, can exceed that limit. If it does, the server can't send the authenticator on that connection.\n\nWe decided as a group to not add frame splitting (#2841 was closed at IETF 124 with no change). However, that still leaves some possible deployment pains.\n\nSection 5.1 could recommend that a client which sends SETTINGS_HTTP_SERVER_CERT_AUTH also advertises a larger SETTINGS_MAX_FRAME_SIZE. \n\nI might also help to state clearly that if an authenticator doesn't fit, the server can't use that certificate on the connection. That's ok, the client just continues as if it never got the certificate.\n\nMark raised the same gap in his WGLC review: https://www.w3.org/mid/28DAD75D-393B-4D9D-A293-BF5E430760E0@mnot.net\n",
+      "createdAt": "2026-11-30T11:19:13Z",
+      "updatedAt": "2026-11-30T11:22:18Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 3596,
+      "id": "I_kwDOAUA-v88AAAABjxUmmQ",
+      "title": "Document large SERVER_CERTIFICATE frame considerations such as flow control and HoL blocking",
+      "url": "https://github.com/httpwg/http-extensions/issues/3596",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [
+        "secondary-server-certs"
+      ],
+      "body": "Drafted with AI assistance from the issue and meeting record; reviewed and edited by me.\n\n#2841 was closed accepting head-of-line blocking as a cost of not fragmenting authenticators. I'm happy with that but I think the document could help implementers by spelling out some of the considerations they need to make. \n\nIn HTTP/2, a SERVER_CERTIFICATE frame is sent on stream 0 and isn't flow controlled. The by-product is that every other frame on the TCP connection waits while it is written and read. A server potentially needs to stream a large frame, and a client needs to accumulate the frame, in order to prevent deadlocking the TCP connection.\n\nIn HTTP/3, a SERVER_CERTIFICATE frame is sent on the control stream. RFC 9114 Section 6.2.1 says endpoints SHOULD provide enough credit to keep the peer's control stream from becoming blocked. That was written prior to us proposing large SERVER_CERTIFICATE frames. All H3 frames are flow controlled by QUIC. So likewise, a server and client potentially need to stream/accumulate the frame rather than trying to one-shot it.\n\nSection 7 could cover:\n\n- A SERVER_CERTIFICATE frame delays the frames behind it on stream 0 or the control stream until it is complete.\n- Implementations have to trade off spending available bandwidth on the certificates, vs. spending it on serving responses. Choosing to delay a cert might cause a client to open connections it could otherwise avoid.\n- If we were to recommend receiver accumulation and buffering, local client limits are probably advisable (especially for H3). For example, HTTP stacks often implement a maximum header list size. We might then consider if a client can do anything at the protocol level to signal a cert was larger than it wanted to accept. \n\nMark's WGLC review made a mention of flow control but I don't think it touched on this stuff.\n",
+      "createdAt": "2026-11-30T11:45:04Z",
+      "updatedAt": "2026-11-30T11:45:04Z",
+      "closedAt": null,
+      "comments": []
+    },
+    {
+      "number": 3597,
+      "id": "I_kwDOAUA-v88AAAABjxjISQ",
+      "title": "Identify denial of service from unsolicited SERVER_CERTIFICATE frames",
+      "url": "https://github.com/httpwg/http-extensions/issues/3597",
+      "state": "OPEN",
+      "author": "LPardue",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [
+        "secondary-server-certs"
+      ],
+      "body": "Drafted with AI assistance from the draft and RFC text; reviewed and edited by me.\n\nAlthough mnot's [WGLC review](https://lists.w3.org/Archives/Public/ietf-http-wg/2026JulSep/0194.html) noted that there are no DoS considerattions already, I wanted to highlight a specific cause that came to mind that I don't think we touched on before (but tell me if I'm wrong). \n\nIn -03, a server can send SERVER_CERTIFICATE frames \"spontaneously, at any time\" (and each chain \"is cached by the recipient\". The draft doesnt' limit the size or number of authenticators. A client can't refuse them without closing the connection. I raised #3595 and #3596 about how the size of frames affect the protocol, this one is a bit different. \n\nA server can keep sending new authenticators for the same certificate chain. RFC 9261 requires a fresh certificate_request_context for each one (Section 5.2.1), so each needs a new signature, but each passes `validate` and the acceptability checks. Each frame costs the client a signature verification and chain validation, and the client has to remember every context it has seen to reject reuse (RFC 9261, Section 7.4). The draft doesn't say whether a client caches a duplicate chain.\n\nRFC 9113 Section 10.5 and RFC 9114 Section 10.5 say implementations \"SHOULD track the use of these features and set limits on their use\", but nothing points clients at SERVER_CERTIFICATE as such a feature.\n\nSection 7 could say that a client can:\n\n- limit how many authenticators it accepts on a connection, and how often;\n- not cache a chain it already holds;\n- treat excess as a connection error of type ENHANCE_YOUR_CALM (HTTP/2) or H3_EXCESSIVE_LOAD (HTTP/3).\n",
+      "createdAt": "2026-11-30T11:58:19Z",
+      "updatedAt": "2026-11-30T11:58:19Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
