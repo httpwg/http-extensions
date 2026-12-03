@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-01T13:19:30.990905+00:00",
+  "timestamp": "2026-12-03T23:00:13.803235+00:00",
   "repo": "httpwg/http-extensions",
   "labels": [
     {
@@ -60890,7 +60890,7 @@
       ],
       "body": "Why does the dictionary lifetime need to be independent of the cache lifetime?  Having an object that is cached with a separate lifetime seems unnecessary.\r\n\r\nI would have said that clients can cache a dictionary for as long as they want (as always), but no longer than the lifetime stated in the cache-control field.\r\n\r\nNow, you might say that a server might want a resource to be usable in its own right (i.e., as an ordinary resource) for one duration, with a separate lifetime for its use as a dictionary.  I see two reasons that this isn't much of a compelling argument:\r\n\r\n* A server can forget about a dictionary and not provide delta compression at any time, so there is no real need for the dictionary lifetime to be shorter than the cache lifetime.   Client caches won't want to retain something for longer than its validity, so I don't see much chance that a resource will be kept past its cache lifetime.\r\n\r\n* Resources like this are likely exclusively used as a dictionary.  There isn't much value for those resources having a separate lifetime in that case.",
       "createdAt": "2023-10-12T23:14:12Z",
-      "updatedAt": "2026-12-01T09:55:08Z",
+      "updatedAt": "2026-12-02T11:20:35Z",
       "closedAt": "2024-01-25T18:18:03Z",
       "comments": [
         {
@@ -61025,6 +61025,20 @@
           "body": "In case I'm not making sense, here's the flow I'm proposing:\n\n1. User visits `/`, which is served with\n\n   ```http\n   Cache-Control: no-cache\n   Use-As-Dictionary: match=\"/\"\n   ```\n2. Then, the next day, the user visits `/` again, and sends:\n\n   ```http\n   If-Modified-Since: Mon, 30 Nov 2026 00:00:00 GMT\n   Available-Dictionary: :\u2026:\n   ```\n\n   \u2026where the dictionary is the cached version of `/`.\n\n3. The server either responds with a 304, if there's been no new deploy, or a dictionary-compressed version of the new resource.",
           "createdAt": "2026-12-01T09:55:08Z",
           "updatedAt": "2026-12-01T09:55:08Z"
+        },
+        {
+          "author": "pmeenan",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Presumably that would be the `must-revalidate` case:\n\n```\nCache-Control: max-age=0, must-revalidate\n```\n\nIn theory, if we allowed the dictionary to be usable during the revalidation period it would do what you are asking, but there's no way to hard-cap how long a client would store the resource and attempt to use the dictionary (presumably the stale version can be kept until there is storage pressure).\n\nThat leads to the cary key explosion problem if you consider something like an analytics script that gets cached for 60 minutes and updates code daily (just for example):\n\n```\nCache-Control: max-age=3600, must-revalidate\nUse-As-Dictionary: match=\"/analytics.js\"\nVary: accept-encoding, available-dictionary\n```\n\nWhen a future request sends:\n\n```\nIf-Modified-Since: Mon, 30 Nov 2026 00:00:00 GMT\nAvailable-Dictionary: :12345...:\nAccept-Encoding: identity, gzip, br, zstd, dcb, dcz\n```\n\nThe edge cache checks based on the cache key of the URL + :12345...: + identity, gzip, br, zstd, dcb, dcz\n\nIf it misses, it stores the response from the origin in that variant of the cache key for that URL (delta-encoded or full response if it didn't have the dictionary).\n\nThe problem is that there's no upper bound on the number of those variants that the browsers in the field will send and no way for the site to cap how far back it needs dictionaries for so it causes churn in the cache and instead of getting an edge hit for the non-dictionary version it misses and goes back to the origin for the long tail of dictionaries.\n\nA separate `ttl` decouples it and allows for a hard-stop on how far back the possible dictionaries advertised can be (keeping the long tail under control).",
+          "createdAt": "2026-12-01T16:36:06Z",
+          "updatedAt": "2026-12-01T16:36:06Z"
+        },
+        {
+          "author": "jakearchibald",
+          "authorAssociation": "NONE",
+          "body": "> Presumably that would be the `must-revalidate` case:\n> \n> ```\n> Cache-Control: max-age=0, must-revalidate\n> ```\n\nRight, that's equivalent to `Cache-Control: no-cache` right?\n\n> In theory, if we allowed the dictionary to be usable during the revalidation period it would do what you are asking, but there's no way to hard-cap how long a client would store the resource and attempt to use the dictionary (presumably the stale version can be kept until there is storage pressure).\n\nThere's also no hard-cap on how long a client would store the resource for use in revalidation right? In terms of the edge, you'd already be varying on `If-Modified-Since` or etag already, right?\n\nI'm not against the `ttl` thing though. But I'd be taking a guess at the value. ",
+          "createdAt": "2026-12-02T08:14:55Z",
+          "updatedAt": "2026-12-02T11:20:35Z"
         }
       ]
     },
