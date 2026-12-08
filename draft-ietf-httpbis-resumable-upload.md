@@ -801,7 +801,7 @@ Upload-Offset: 12500000
 Upload-Complete: ?0
 
 {
-  "type":"https://iana.org/assignments/http-problem-types#\
+  "type": "https://iana.org/assignments/http-problem-types#\
     mismatching-upload-offset",
   "title": "offset from request does not match offset of resource",
   "expected-offset": 12500000,
@@ -823,7 +823,7 @@ Content-Type: application/problem+json
 Upload-Complete: ?0
 
 {
-  "type":"https://iana.org/assignments/http-problem-types#\
+  "type": "https://iana.org/assignments/http-problem-types#\
     inconsistent-upload-length",
   "title": "inconsistent length values for upload"
 }
