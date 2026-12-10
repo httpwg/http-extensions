@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-03T23:00:13.803235+00:00",
+  "timestamp": "2026-12-10T12:16:43.853835+00:00",
   "repo": "httpwg/http-extensions",
   "labels": [
     {
@@ -223641,6 +223641,46 @@
               "updatedAt": "2026-11-21T01:04:13Z"
             }
           ]
+        }
+      ]
+    },
+    {
+      "number": 3598,
+      "id": "PR_kwDOAUA-v88AAAABVQ80TQ",
+      "title": "RESUMABLE: Address Julian's review",
+      "url": "https://github.com/httpwg/http-extensions/pull/3598",
+      "state": "OPEN",
+      "author": "Acconut",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [],
+      "body": "This PR addresses the three nits raised by @reschke in his review: https://lists.w3.org/Archives/Public/ietf-http-wg/2026OctDec/0220.html",
+      "createdAt": "2026-12-08T21:54:16Z",
+      "updatedAt": "2026-12-09T07:04:25Z",
+      "baseRepository": "httpwg/http-extensions",
+      "baseRefName": "main",
+      "baseRefOid": "5a1f2d79289cc39c1f20e34804074c9a49488c98",
+      "headRepository": "httpwg/http-extensions",
+      "headRefName": "resumable-upload/julian-nits",
+      "headRefOid": "a519110c525f75bcd5f97e5de70caad915c012f7",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOAUA-v88AAAABdNxLMQ",
+          "commit": {
+            "abbreviatedOid": "a519110"
+          },
+          "author": "guoye-zhang",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-09T07:04:25Z",
+          "updatedAt": "2026-12-09T07:04:25Z",
+          "comments": []
         }
       ]
     }
