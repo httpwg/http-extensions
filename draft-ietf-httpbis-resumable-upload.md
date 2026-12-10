@@ -776,7 +776,7 @@ The `104 (Upload Resumption Supported)` status code can be used for two purposes
 - When responding to requests to create uploads, a 104 interim response can be sent to indicate the resource's support for resumable uploads, as well as the URI and limits of the corresponding upload resource in the `Location` and `Upload-Limit` header fields, respectively (see {{upload-creation}}). This notifies the client early about the ability to resume the upload in case of network interruptions.
 - While processing the content of a request to append representation data or create an upload, the server can regularly send 104 interim responses to indicate the current upload progress in the `Upload-Offset` header field (see {{upload-creation}} and {{upload-appending}}). This allows the client to show more accurate progress information about the amount of data processed by the server. In addition, clients can use this information to release representation data that was buffered, knowing that it does not have to be retransmitted.
 
-When creating or appending resumable uploads, the client can generate a `100-continue` expectation because it wants an indication that the resource is willing to accept the upload. The client MAY treat a 104 interim response as fulfilling the `100-continue` expectation and start sending the request content. However, the server MUST NOT omit the `100 (Continue)` response because it has sent a 104 interim response.
+When creating or appending resumable uploads, the client can generate a `100-continue` expectation ({{Section 10.1.1 of HTTP}}) because it wants an indication that the resource is willing to accept the upload. The client MAY treat a 104 interim response as fulfilling the `100-continue` expectation and start sending the request content. However, the server MUST NOT omit the `100 (Continue)` response because it has sent a 104 interim response.
 
 # Media Type `application/partial-upload` {#media-type-partial-upload}
 
@@ -801,7 +801,7 @@ Upload-Offset: 12500000
 Upload-Complete: ?0
 
 {
-  "type":"https://iana.org/assignments/http-problem-types#\
+  "type": "https://iana.org/assignments/http-problem-types#\
     mismatching-upload-offset",
   "title": "offset from request does not match offset of resource",
   "expected-offset": 12500000,
@@ -823,7 +823,7 @@ Content-Type: application/problem+json
 Upload-Complete: ?0
 
 {
-  "type":"https://iana.org/assignments/http-problem-types#\
+  "type": "https://iana.org/assignments/http-problem-types#\
     inconsistent-upload-length",
   "title": "inconsistent length values for upload"
 }
@@ -835,7 +835,7 @@ Since the codings listed in the `Content-Encoding` header field are a characteri
 
 # Transfer Codings
 
-Unlike content codings (see {{Section 8.4.1 of HTTP}}), transfer codings (see {{Section 6.1 of RFC9112}}) are a property of the message, not of the representation. Moreover, transfer codings can be applied in transit (e.g., by proxies). This means that a client does not have to consider the transfer codings to compute the upload offset, while a server is responsible for transfer decoding the message before computing the upload offset. The same applies to the `Upload-Length` header field value. See {{Section 6.2 of RFC9112}} for how the `Content-Length` and `Transfer-Encoding` header fields interact.
+HTTP/1.1 supports transfer codings ({{Section 6.1 of RFC9112}}). Unlike content codings ({{Section 8.4.1 of HTTP}}), transfer codings are a property of the message, not of the representation. Moreover, transfer codings can be applied in transit (e.g., by proxies). This means that a client does not have to consider the transfer codings to compute the upload offset, while a server is responsible for transfer decoding the message before computing the upload offset. The same applies to the `Upload-Length` header field value. See {{Section 6.2 of RFC9112}} for how the `Content-Length` and `Transfer-Encoding` header fields interact.
 
 # Upload Strategies
 
@@ -1059,7 +1059,7 @@ Reference:
 ## Since draft-ietf-httpbis-resumable-upload-16
 {:numbered="false"}
 
-None yet.
+* Editorial improvements.
 
 ## Since draft-ietf-httpbis-resumable-upload-15
 {:numbered="false"}
