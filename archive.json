@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-13T10:58:48.074288+00:00",
+  "timestamp": "2026-12-17T04:01:15.561150+00:00",
   "repo": "httpwg/http-extensions",
   "labels": [
     {
@@ -78753,7 +78753,7 @@
       ],
       "body": "It currently says this:\n`If present, the params entry's value MUST be an inner list of strings`\nHowever, MDN and wpt say it should be allowed to be a boolean also.\nFound by work on https://github.com/WebKit/WebKit/pull/79813",
       "createdAt": "2026-11-05T19:03:54Z",
-      "updatedAt": "2026-11-13T01:51:02Z",
+      "updatedAt": "2026-12-15T20:50:44Z",
       "closedAt": null,
       "comments": [
         {
@@ -78783,6 +78783,13 @@
           "body": "I have sent a proposal to remove support for boolean \"params\" in Chrome: https://groups.google.com/a/chromium.org/g/blink-dev/c/rQ8KctRq2Ic/m/9BbW2g1PAgAJ. I am awaiting feedback on the proposal.",
           "createdAt": "2026-11-13T01:51:02Z",
           "updatedAt": "2026-11-13T01:51:02Z"
+        },
+        {
+          "author": "MikeBishop",
+          "authorAssociation": "CONTRIBUTOR",
+          "body": "Would love an update here. When will we know whether we can proceed with shipping the document as-is or we need to loop a change back through the WG?",
+          "createdAt": "2026-12-15T20:50:44Z",
+          "updatedAt": "2026-12-15T20:50:44Z"
         }
       ]
     },
