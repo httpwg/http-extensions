@@ -661,6 +661,8 @@ The patch document cannot have a content coding of its own. A content coding wou
 
 If the `Upload-Complete` request header field is set to true, the client intends to transfer the remaining representation data in one request. If the request content was fully processed, the upload is marked as complete and the server SHOULD generate the response that matches what the target resource of the initial upload creation request ({{upload-creation}}) would have generated if it had processed the entire representation in the initial request. However, the response MUST include the `Upload-Complete` header field set to true, allowing clients to identify whether a response, in particular error responses, is related to the resumable upload itself or the processing of the uploaded representation. Any `2xx (Successful)` response that the server generates for such a request MUST mark the upload as complete.
 
+A relative reference in the `Location` header field of the response that completes the upload is resolved against the upload resource URI rather than the target URI of the initial request ({{Section 10.2.2 of HTTP}}), so it might identify a different resource than intended. When generating or replaying such a response, the server SHOULD convert a relative reference in the `Location` header field to an absolute URI, resolved against the target URI of the initial request.
+
 If the `Upload-Complete` request header field is set to false, the client intends to transfer the remaining representation data over multiple requests. If the request content was fully processed, the server acknowledges the appended data by sending a `2xx (Successful)` response with the `Upload-Complete` header field set to false.
 
 Even if the upload is complete ({{upload-complete}}) from the server's perspective and the final response from the target resource of the initial request has already been sent, the client might still perform an upload append after an offset retrieval ({{offset-retrieving}}) due to the response being lost during transmission. The server can choose to replay the final response to the client if the request to append to the completed upload is valid.
@@ -1060,6 +1062,7 @@ Reference:
 {:numbered="false"}
 
 * Editorial improvements.
+* Recommend that the server converts a relative `Location` in the response completing an upload append to an absolute URI.
 
 ## Since draft-ietf-httpbis-resumable-upload-15
 {:numbered="false"}
