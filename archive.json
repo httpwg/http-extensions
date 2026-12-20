@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T04:01:15.561150+00:00",
+  "timestamp": "2026-12-20T02:59:29.965647+00:00",
   "repo": "httpwg/http-extensions",
   "labels": [
     {
@@ -223695,6 +223695,34 @@
           "comments": []
         }
       ]
+    },
+    {
+      "number": 3599,
+      "id": "PR_kwDOAUA-v88AAAABX5J2ZQ",
+      "title": "[RESUMABLE] Relative Location header handling in final responses",
+      "url": "https://github.com/httpwg/http-extensions/pull/3599",
+      "state": "OPEN",
+      "author": "guoye-zhang",
+      "authorAssociation": "CONTRIBUTOR",
+      "assignees": [],
+      "labels": [
+        "resumable-upload"
+      ],
+      "body": "Clarified handling of relative references in the Location header for final responses.",
+      "createdAt": "2026-12-18T00:48:44Z",
+      "updatedAt": "2026-12-18T00:48:45Z",
+      "baseRepository": "httpwg/http-extensions",
+      "baseRefName": "main",
+      "baseRefOid": "cdc1ffe4b77770625e44da24461d150eeb1b54e7",
+      "headRepository": "httpwg/http-extensions",
+      "headRefName": "relative-location",
+      "headRefOid": "eb0e02c1eb57ec77087320bae0db9d304475a1ab",
+      "closedAt": null,
+      "mergedAt": null,
+      "mergedBy": null,
+      "mergeCommit": null,
+      "comments": [],
+      "reviews": []
     }
   ]
 }
