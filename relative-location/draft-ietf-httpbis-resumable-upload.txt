@@ -1246,16 +1246,20 @@ Table of Contents
    response that the server generates for such a request MUST mark the
    upload as complete.
 
-   Relative references in header fields of the response that completes
-   the upload, such as Location (Section 10.2.2 of [HTTP]), Content-
-   Location (Section 8.7 of [HTTP]), and Link (Section 3 of [LINK]), are
-   resolved against the upload resource URI rather than the target URI
-   of the initial request, so they might identify a different resource
-   than intended.  When generating or forwarding such a response, the
-   server SHOULD NOT include a relative reference unless it resolves to
-   the same URI against the upload resource URI and the target URI of
-   the initial request.  The server MAY convert relative references to
-   absolute URIs resolved against the target URI of the initial request.
+   The upload resource's URI is commonly different from the URI of the
+   target resource of the initial request and might even be on a
+   different origin (Section 20.7).  Relative references in header
+   fields of the response that completes the upload are therefore
+   resolved against the upload resource URI rather than the URI of the
+   target resource of the initial request, so they might identify a
+   different resource than intended.  This applies in particular to the
+   Location (Section 10.2.2 of [HTTP]), Content-Location (Section 8.7 of
+   [HTTP]), and Link (Section 3 of [LINK]) header fields.  When
+   generating or forwarding such a response, the server SHOULD NOT
+   include a relative reference unless it resolves to the same URI
+   against the upload resource URI and the target URI of the initial
+   request.  The server MAY convert relative references to absolute URIs
+   resolved against the target URI of the initial request.
 
    If the Upload-Complete request header field is set to false, the
    client intends to transfer the remaining representation data over
