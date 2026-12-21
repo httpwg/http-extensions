@@ -1047,7 +1047,7 @@ svg {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Kleidl, et al.</td>
-<td class="center">Expires 21 June 2027</td>
+<td class="center">Expires 24 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1060,12 +1060,12 @@ svg {
 <dd class="internet-draft">draft-ietf-httpbis-resumable-upload-latest</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-18" class="published">18 December 2026</time>
+<time datetime="2026-12-21" class="published">21 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Standards Track</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-21">21 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
 <dt class="label-authors">Authors:</dt>
 <dd class="authors">
 <div class="author">
@@ -1125,7 +1125,7 @@ svg {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 21 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -2309,7 +2309,7 @@ Cache-Control: no-store
 <p id="section-8.2-4">If an upload append request is missing a valid <code>Upload-Offset</code> header field, a valid <code>Upload-Complete</code> header field, or both, the server <span class="bcp14">SHOULD</span> respond with a <code>400 (Bad Request)</code> status code and the <code>Upload-Complete</code> header field set to false.<a href="#section-8.2-4" class="pilcrow">¶</a></p>
 <p id="section-8.2-5">The patch document cannot have a content coding of its own. A content coding would make the request content differ from the representation data that the offset (<a href="#upload-offset" class="auto internal xref">Section 4.1</a>) and length (<a href="#upload-length" class="auto internal xref">Section 4.3</a>) count. Therefore, if the request includes a <code>Content-Encoding</code> header field, the server <span class="bcp14">SHOULD</span> respond with a <code>415 (Unsupported Media Type)</code> status code and the <code>Upload-Complete</code> header field set to false.<a href="#section-8.2-5" class="pilcrow">¶</a></p>
 <p id="section-8.2-6">If the <code>Upload-Complete</code> request header field is set to true, the client intends to transfer the remaining representation data in one request. If the request content was fully processed, the upload is marked as complete and the server <span class="bcp14">SHOULD</span> generate the response that matches what the target resource of the initial upload creation request (<a href="#upload-creation" class="auto internal xref">Section 6</a>) would have generated if it had processed the entire representation in the initial request. However, the response <span class="bcp14">MUST</span> include the <code>Upload-Complete</code> header field set to true, allowing clients to identify whether a response, in particular error responses, is related to the resumable upload itself or the processing of the uploaded representation. Any <code>2xx (Successful)</code> response that the server generates for such a request <span class="bcp14">MUST</span> mark the upload as complete.<a href="#section-8.2-6" class="pilcrow">¶</a></p>
-<p id="section-8.2-7">A relative reference in the <code>Location</code> header field of the response that completes the upload is resolved against the upload resource URI rather than the target URI of the initial request (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-10.2.2" class="relref">Section 10.2.2</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>), so it might identify a different resource than intended. When generating or replaying such a response, the server <span class="bcp14">SHOULD</span> convert a relative reference in the <code>Location</code> header field to an absolute URI, resolved against the target URI of the initial request.<a href="#section-8.2-7" class="pilcrow">¶</a></p>
+<p id="section-8.2-7">Relative references in header fields of the response that completes the upload, such as <code>Location</code> (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-10.2.2" class="relref">Section 10.2.2</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>), <code>Content-Location</code> (<span><a href="https://rfc-editor.org/rfc/rfc9110#section-8.7" class="relref">Section 8.7</a> of [<a href="#HTTP" class="cite xref">HTTP</a>]</span>), and <code>Link</code> (<span><a href="https://rfc-editor.org/rfc/rfc8288#section-3" class="relref">Section 3</a> of [<a href="#LINK" class="cite xref">LINK</a>]</span>), are resolved against the upload resource URI rather than the target URI of the initial request, so they might identify a different resource than intended. When generating or forwarding such a response, the server <span class="bcp14">SHOULD NOT</span> include a relative reference unless it resolves to the same URI against the upload resource URI and the target URI of the initial request. The server <span class="bcp14">MAY</span> convert relative references to absolute URIs resolved against the target URI of the initial request.<a href="#section-8.2-7" class="pilcrow">¶</a></p>
 <p id="section-8.2-8">If the <code>Upload-Complete</code> request header field is set to false, the client intends to transfer the remaining representation data over multiple requests. If the request content was fully processed, the server acknowledges the appended data by sending a <code>2xx (Successful)</code> response with the <code>Upload-Complete</code> header field set to false.<a href="#section-8.2-8" class="pilcrow">¶</a></p>
 <p id="section-8.2-9">Even if the upload is complete (<a href="#upload-complete" class="auto internal xref">Section 4.2</a>) from the server's perspective and the final response from the target resource of the initial request has already been sent, the client might still perform an upload append after an offset retrieval (<a href="#offset-retrieving" class="auto internal xref">Section 7</a>) due to the response being lost during transmission. The server can choose to replay the final response to the client if the request to append to the completed upload is valid.<a href="#section-8.2-9" class="pilcrow">¶</a></p>
 <p id="section-8.2-10">The server <span class="bcp14">MUST</span> record the representation's length according to <a href="#upload-length" class="auto internal xref">Section 4.3</a> if the <code>Upload-Length</code> or <code>Upload-Complete: ?1</code> header fields are included in the request. If the representation's length is known, the server <span class="bcp14">MUST NOT</span> let the offset exceed it: if appending a request's content would take the offset past the length, the server <span class="bcp14">MUST</span> reject the request, deactivate the upload resource, and reject any further interaction with it. It is not sufficient to rely on the <code>Content-Length</code> header field for enforcement because this header field might not be present.<a href="#section-8.2-10" class="pilcrow">¶</a></p>
@@ -3004,6 +3004,10 @@ Upload-Complete: ?0
         <dd>
 <span class="refAuthor">Oku, K.</span>, <span class="refAuthor">Pauly, T.</span>, and <span class="refAuthor">M. Thomson</span>, <span class="refTitle">"Incremental Forwarding of HTTP Messages"</span>, <span class="seriesInfo">RFC 10036</span>, <span class="seriesInfo">DOI 10.17487/RFC10036</span>, <time datetime="2026-08" class="refDate">August 2026</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc10036">https://www.rfc-editor.org/rfc/rfc10036</a>&gt;</span>. </dd>
 <dd class="break"></dd>
+<dt id="LINK">[LINK]</dt>
+        <dd>
+<span class="refAuthor">Nottingham, M.</span>, <span class="refTitle">"Web Linking"</span>, <span class="seriesInfo">RFC 8288</span>, <span class="seriesInfo">DOI 10.17487/RFC8288</span>, <time datetime="2017-10" class="refDate">October 2017</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc8288">https://www.rfc-editor.org/rfc/rfc8288</a>&gt;</span>. </dd>
+<dd class="break"></dd>
 <dt id="ORIGIN">[ORIGIN]</dt>
         <dd>
 <span class="refAuthor">Barth, A.</span>, <span class="refTitle">"The Web Origin Concept"</span>, <span class="seriesInfo">RFC 6454</span>, <span class="seriesInfo">DOI 10.17487/RFC6454</span>, <time datetime="2011-12" class="refDate">December 2011</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc6454">https://www.rfc-editor.org/rfc/rfc6454</a>&gt;</span>. </dd>
@@ -3037,7 +3041,7 @@ Upload-Complete: ?0
             <p id="appendix-A.1-1.1.1">Editorial improvements.<a href="#appendix-A.1-1.1.1" class="pilcrow">¶</a></p>
 </li>
           <li class="normal" id="appendix-A.1-1.2">
-            <p id="appendix-A.1-1.2.1">Recommend that the server converts a relative <code>Location</code> in the response completing an upload append to an absolute URI.<a href="#appendix-A.1-1.2.1" class="pilcrow">¶</a></p>
+            <p id="appendix-A.1-1.2.1">Recommend against relative references in <code>Location</code>, <code>Content-Location</code>, and <code>Link</code> in the response completing an upload append unless they resolve to the same URI.<a href="#appendix-A.1-1.2.1" class="pilcrow">¶</a></p>
 </li>
         </ul>
 </section>

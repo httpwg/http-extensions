@@ -5,10 +5,10 @@
 HTTP                                                      M. Kleidl, Ed.
 Internet-Draft                                               Transloadit
 Intended status: Standards Track                           G. Zhang, Ed.
-Expires: 21 June 2027                                         Apple Inc.
+Expires: 24 June 2027                                         Apple Inc.
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        18 December 2026
+                                                        21 December 2026
 
 
                        Resumable Uploads for HTTP
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 21 June 2027.
+   This Internet-Draft will expire on 24 June 2027.
 
 Copyright Notice
 
@@ -1246,13 +1246,16 @@ Table of Contents
    response that the server generates for such a request MUST mark the
    upload as complete.
 
-   A relative reference in the Location header field of the response
-   that completes the upload is resolved against the upload resource URI
-   rather than the target URI of the initial request (Section 10.2.2 of
-   [HTTP]), so it might identify a different resource than intended.
-   When generating or replaying such a response, the server SHOULD
-   convert a relative reference in the Location header field to an
-   absolute URI, resolved against the target URI of the initial request.
+   Relative references in header fields of the response that completes
+   the upload, such as Location (Section 10.2.2 of [HTTP]), Content-
+   Location (Section 8.7 of [HTTP]), and Link (Section 3 of [LINK]), are
+   resolved against the upload resource URI rather than the target URI
+   of the initial request, so they might identify a different resource
+   than intended.  When generating or forwarding such a response, the
+   server SHOULD NOT include a relative reference unless it resolves to
+   the same URI against the upload resource URI and the target URI of
+   the initial request.  The server MAY convert relative references to
+   absolute URIs resolved against the target URI of the initial request.
 
    If the Upload-Complete request header field is set to false, the
    client intends to transfer the remaining representation data over
@@ -1986,6 +1989,10 @@ Table of Contents
               DOI 10.17487/RFC10036, August 2026,
               <https://www.rfc-editor.org/rfc/rfc10036>.
 
+   [LINK]     Nottingham, M., "Web Linking", RFC 8288,
+              DOI 10.17487/RFC8288, October 2017,
+              <https://www.rfc-editor.org/rfc/rfc8288>.
+
    [ORIGIN]   Barth, A., "The Web Origin Concept", RFC 6454,
               DOI 10.17487/RFC6454, December 2011,
               <https://www.rfc-editor.org/rfc/rfc6454>.
@@ -2009,8 +2016,9 @@ Since draft-ietf-httpbis-resumable-upload-16
 
    *  Editorial improvements.
 
-   *  Recommend that the server converts a relative Location in the
-      response completing an upload append to an absolute URI.
+   *  Recommend against relative references in Location, Content-
+      Location, and Link in the response completing an upload append
+      unless they resolve to the same URI.
 
 Since draft-ietf-httpbis-resumable-upload-15
 
