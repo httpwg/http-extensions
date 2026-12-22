@@ -480,7 +480,7 @@ If the `Upload-Complete` request header field is set to true, the client intends
 
 If the `Upload-Complete` request header field is set to false, the client intends to transfer the representation over multiple requests. If the request content was fully processed, the server acknowledges the upload by sending a `2xx (Successful)` response with the `Upload-Complete` header field set to false. The response MUST include the `Location` header field pointing to the upload resource and MUST include the `Upload-Limit` header field with the corresponding limits if any. Servers are RECOMMENDED to use the `201 (Created)` status code.
 
-The server MUST record the representation's length according to {{upload-length}} if the `Upload-Length` or `Upload-Complete: ?1` header fields are included in the request.
+The server MUST record the representation's length according to {{upload-length}} if the `Upload-Length` or `Upload-Complete: ?1` header fields are included in the request. If the representation's length is known, the server MUST NOT let the offset exceed it: if processing a request's content would take the offset past the length, the server MUST reject the request, deactivate the upload resource, and reject any further interaction with it. It is not sufficient to rely on the `Content-Length` header field for enforcement because this header field might not be present.
 
 While the request content is being processed, the server SHOULD send interim responses with a `104 (Upload Resumption Supported)` status code and the `Upload-Offset` header field set to the current offset to inform the client about the upload progress.
 
@@ -1064,6 +1064,7 @@ Reference:
 
 * Editorial improvements.
 * Recommend against relative references in `Location`, `Content-Location`, and `Link` in the response completing an upload append unless they resolve to the same URI.
+* Apply the length-exceeded deactivation rule during upload creation as well as append.
 
 ## Since draft-ietf-httpbis-resumable-upload-15
 {:numbered="false"}
