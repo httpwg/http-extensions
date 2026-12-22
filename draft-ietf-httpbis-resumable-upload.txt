@@ -5,10 +5,10 @@
 HTTP                                                      M. Kleidl, Ed.
 Internet-Draft                                               Transloadit
 Intended status: Standards Track                           G. Zhang, Ed.
-Expires: 24 June 2027                                         Apple Inc.
+Expires: 25 June 2027                                         Apple Inc.
                                                           L. Pardue, Ed.
                                                                    Apple
-                                                        21 December 2026
+                                                        22 December 2026
 
 
                        Resumable Uploads for HTTP
@@ -56,7 +56,7 @@ Status of This Memo
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 24 June 2027.
+   This Internet-Draft will expire on 25 June 2027.
 
 Copyright Notice
 
@@ -942,7 +942,13 @@ Table of Contents
 
    The server MUST record the representation's length according to
    Section 4.3 if the Upload-Length or Upload-Complete: ?1 header fields
-   are included in the request.
+   are included in the request.  If the representation's length is
+   known, the server MUST NOT let the offset exceed it: if processing a
+   request's content would take the offset past the length, the server
+   MUST reject the request, deactivate the upload resource, and reject
+   any further interaction with it.  It is not sufficient to rely on the
+   Content-Length header field for enforcement because this header field
+   might not be present.
 
    While the request content is being processed, the server SHOULD send
    interim responses with a 104 (Upload Resumption Supported) status
@@ -2023,6 +2029,9 @@ Since draft-ietf-httpbis-resumable-upload-16
    *  Recommend against relative references in Location, Content-
       Location, and Link in the response completing an upload append
       unless they resolve to the same URI.
+
+   *  Apply the length-exceeded deactivation rule during upload creation
+      as well as append.
 
 Since draft-ietf-httpbis-resumable-upload-15
 
