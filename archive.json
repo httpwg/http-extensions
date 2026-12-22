@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-20T02:59:29.965647+00:00",
+  "timestamp": "2026-12-22T04:58:46.344969+00:00",
   "repo": "httpwg/http-extensions",
   "labels": [
     {
@@ -223701,7 +223701,7 @@
       "id": "PR_kwDOAUA-v88AAAABX5J2ZQ",
       "title": "[RESUMABLE] Relative Location header handling in final responses",
       "url": "https://github.com/httpwg/http-extensions/pull/3599",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "guoye-zhang",
       "authorAssociation": "CONTRIBUTOR",
       "assignees": [],
@@ -223710,19 +223710,157 @@
       ],
       "body": "Clarified handling of relative references in the Location header for final responses.",
       "createdAt": "2026-12-18T00:48:44Z",
-      "updatedAt": "2026-12-18T00:48:45Z",
+      "updatedAt": "2026-12-21T23:05:53Z",
       "baseRepository": "httpwg/http-extensions",
       "baseRefName": "main",
       "baseRefOid": "cdc1ffe4b77770625e44da24461d150eeb1b54e7",
       "headRepository": "httpwg/http-extensions",
       "headRefName": "relative-location",
-      "headRefOid": "eb0e02c1eb57ec77087320bae0db9d304475a1ab",
+      "headRefOid": "e85b424d38657eb5d2835a531c3ff81e1557b337",
+      "closedAt": "2026-12-21T23:05:51Z",
+      "mergedAt": "2026-12-21T23:05:50Z",
+      "mergedBy": "guoye-zhang",
+      "mergeCommit": {
+        "oid": "6615921c8af54ed69f05ab5d5b2985f0d8d80d1f"
+      },
+      "comments": [],
+      "reviews": [
+        {
+          "id": "PRR_kwDOAUA-v88AAAABf1e42g",
+          "commit": {
+            "abbreviatedOid": "eb0e02c"
+          },
+          "author": "Acconut",
+          "authorAssociation": "MEMBER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T17:04:44Z",
+          "updatedAt": "2026-12-20T17:04:49Z",
+          "comments": [
+            {
+              "originalPosition": 4,
+              "body": "I think the text is good, but this problem might also apply to Content-Location and Link. Could we rephrase it to cover these cases as well?\n\nI also wonder if we have to think how this interacts with Set-Cookies' `Path` attribute. The entire cookie handling might also warrant a big disclaimer in the security considerations.",
+              "createdAt": "2026-12-20T17:04:44Z",
+              "updatedAt": "2026-12-20T17:04:49Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOAUA-v88AAAABf1wY-A",
+          "commit": {
+            "abbreviatedOid": "eb0e02c"
+          },
+          "author": "antunjurkovic-collab",
+          "authorAssociation": "NONE",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-20T18:10:39Z",
+          "updatedAt": "2026-12-20T18:10:39Z",
+          "comments": [
+            {
+              "originalPosition": 4,
+              "body": "A concrete case for `Content-Location`: suppose a `201` for `POST /api/documents` would return both `Location: document-42` and `Content-Location: document-42`, identifying `/api/document-42`. If that result is returned on `PATCH /uploads/u1`, the proposed rewrite makes `Location` point to `/api/document-42`, but `Content-Location` still resolves to `/uploads/document-42`. That loses the matching-field signal that the body is a current representation of the newly created resource. [RFC 9110 \u00a78.7](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.7)\r\n\r\nCould the recommendation also cover `Content-Location` when carrying over a value authored relative to the initial request target? For `Link`, making the target absolute can still leave a relative `anchor` resolving to a different URI. [RFC 8288 \u00a7\u00a73.1\u20133.2](https://www.rfc-editor.org/rfc/rfc8288.html#section-3.1)",
+              "createdAt": "2026-12-20T18:10:39Z",
+              "updatedAt": "2026-12-20T18:10:39Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOAUA-v88AAAABgExiiw",
+          "commit": {
+            "abbreviatedOid": "cafa9dd"
+          },
+          "author": "guoye-zhang",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-21T19:52:04Z",
+          "updatedAt": "2026-12-21T19:52:04Z",
+          "comments": [
+            {
+              "originalPosition": 4,
+              "body": "I updated it to cover all relative URIs in any header fields. Since converting everything is unenforceable, I switched to SHOULD NOT contain relative unless resolving to same and MAY convert.",
+              "createdAt": "2026-12-21T19:52:04Z",
+              "updatedAt": "2026-12-21T19:52:04Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOAUA-v88AAAABgE323Q",
+          "commit": {
+            "abbreviatedOid": "cafa9dd"
+          },
+          "author": "Acconut",
+          "authorAssociation": "MEMBER",
+          "state": "COMMENTED",
+          "body": "",
+          "createdAt": "2026-12-21T19:57:41Z",
+          "updatedAt": "2026-12-21T19:57:45Z",
+          "comments": [
+            {
+              "originalPosition": 12,
+              "body": "How about this?\n\n```suggestion\nThe upload resource's URI is commonly different from the URI of the target resource of the initial request and might even be on a different origin ({{origin}}). Relative references in header fields of the response that completes the upload are therefore resolved against the upload resource URI rather than the URI of the target resource of the initial request, so they might identify a different resource than intended. This applies in particular to the Location ({{Section 10.2.2 of HTTP}}), Content-Location ({{Section 8.7 of HTTP}}), and Link ({{Section 3 of LINK}}) header fields. When generating or forwarding such a response, the server SHOULD NOT include a relative reference unless it resolves to the same URI against the upload resource URI and the target URI of the initial request. The server MAY convert relative references to absolute URIs resolved against the target URI of the initial request.\n```",
+              "createdAt": "2026-12-21T19:57:41Z",
+              "updatedAt": "2026-12-21T19:57:46Z"
+            }
+          ]
+        },
+        {
+          "id": "PRR_kwDOAUA-v88AAAABgE6emQ",
+          "commit": {
+            "abbreviatedOid": "e85b424"
+          },
+          "author": "Acconut",
+          "authorAssociation": "MEMBER",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-21T20:00:11Z",
+          "updatedAt": "2026-12-21T20:00:11Z",
+          "comments": []
+        }
+      ]
+    },
+    {
+      "number": 3600,
+      "id": "PR_kwDOAUA-v88AAAABYz4vVA",
+      "title": "RESUMABLE: Apply length-exceeded deactivation during upload creation",
+      "url": "https://github.com/httpwg/http-extensions/pull/3600",
+      "state": "OPEN",
+      "author": "Acconut",
+      "authorAssociation": "MEMBER",
+      "assignees": [],
+      "labels": [
+        "resumable-upload"
+      ],
+      "body": "[On the list](https://mailarchive.ietf.org/arch/msg/httpbisa/Af5ibT95ohQosRSSOtv3S1nRmsM/), Junfeng Long pointed out that while the text for upload appending prevents the offset from exceeding `Upload-Length`, the same isn't mentioned for upload creation requests. This PR addresses this. An upload creation request with `Upload-Length` but no `Content-Length` should still be capped at the defined length.\r\n\r\nIt borrows the text from section 8.2 and disables the upload resource, so no further HEAD requests succeed. Sending such an incorrect request is indicative of a client-side bug and it's fine to stop the upload in these cases.",
+      "createdAt": "2026-12-21T20:10:59Z",
+      "updatedAt": "2026-12-21T21:06:52Z",
+      "baseRepository": "httpwg/http-extensions",
+      "baseRefName": "main",
+      "baseRefOid": "cdc1ffe4b77770625e44da24461d150eeb1b54e7",
+      "headRepository": "httpwg/http-extensions",
+      "headRefName": "resumable-upload/creation-exceeds-length",
+      "headRefOid": "8d1a1046beb2bf0e0ad4701b3515b43fe2185c4c",
       "closedAt": null,
       "mergedAt": null,
       "mergedBy": null,
       "mergeCommit": null,
       "comments": [],
-      "reviews": []
+      "reviews": [
+        {
+          "id": "PRR_kwDOAUA-v88AAAABgF46BA",
+          "commit": {
+            "abbreviatedOid": "8d1a104"
+          },
+          "author": "guoye-zhang",
+          "authorAssociation": "CONTRIBUTOR",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-21T21:06:52Z",
+          "updatedAt": "2026-12-21T21:06:52Z",
+          "comments": []
+        }
+      ]
     }
   ]
 }
