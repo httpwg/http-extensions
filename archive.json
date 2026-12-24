@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-22T04:58:46.344969+00:00",
+  "timestamp": "2026-12-24T04:19:31.371329+00:00",
   "repo": "httpwg/http-extensions",
   "labels": [
     {
@@ -223825,7 +223825,7 @@
       "id": "PR_kwDOAUA-v88AAAABYz4vVA",
       "title": "RESUMABLE: Apply length-exceeded deactivation during upload creation",
       "url": "https://github.com/httpwg/http-extensions/pull/3600",
-      "state": "OPEN",
+      "state": "MERGED",
       "author": "Acconut",
       "authorAssociation": "MEMBER",
       "assignees": [],
@@ -223834,17 +223834,19 @@
       ],
       "body": "[On the list](https://mailarchive.ietf.org/arch/msg/httpbisa/Af5ibT95ohQosRSSOtv3S1nRmsM/), Junfeng Long pointed out that while the text for upload appending prevents the offset from exceeding `Upload-Length`, the same isn't mentioned for upload creation requests. This PR addresses this. An upload creation request with `Upload-Length` but no `Content-Length` should still be capped at the defined length.\r\n\r\nIt borrows the text from section 8.2 and disables the upload resource, so no further HEAD requests succeed. Sending such an incorrect request is indicative of a client-side bug and it's fine to stop the upload in these cases.",
       "createdAt": "2026-12-21T20:10:59Z",
-      "updatedAt": "2026-12-21T21:06:52Z",
+      "updatedAt": "2026-12-22T09:59:56Z",
       "baseRepository": "httpwg/http-extensions",
       "baseRefName": "main",
-      "baseRefOid": "cdc1ffe4b77770625e44da24461d150eeb1b54e7",
+      "baseRefOid": "6615921c8af54ed69f05ab5d5b2985f0d8d80d1f",
       "headRepository": "httpwg/http-extensions",
       "headRefName": "resumable-upload/creation-exceeds-length",
-      "headRefOid": "8d1a1046beb2bf0e0ad4701b3515b43fe2185c4c",
-      "closedAt": null,
-      "mergedAt": null,
-      "mergedBy": null,
-      "mergeCommit": null,
+      "headRefOid": "a510627706a0d2a708f18289ac5f3dd431c214eb",
+      "closedAt": "2026-12-22T09:59:54Z",
+      "mergedAt": "2026-12-22T09:59:54Z",
+      "mergedBy": "Acconut",
+      "mergeCommit": {
+        "oid": "b3cbf06cc16c127e1353a303103cccdc1b330432"
+      },
       "comments": [],
       "reviews": [
         {
@@ -223858,6 +223860,19 @@
           "body": "",
           "createdAt": "2026-12-21T21:06:52Z",
           "updatedAt": "2026-12-21T21:06:52Z",
+          "comments": []
+        },
+        {
+          "id": "PRR_kwDOAUA-v88AAAABgNuNiA",
+          "commit": {
+            "abbreviatedOid": "8d1a104"
+          },
+          "author": "smatsson",
+          "authorAssociation": "NONE",
+          "state": "APPROVED",
+          "body": "",
+          "createdAt": "2026-12-22T09:22:07Z",
+          "updatedAt": "2026-12-22T09:22:07Z",
           "comments": []
         }
       ]
